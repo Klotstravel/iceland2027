@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Сборка страницы тура «Исландия лето 2027».
+"""Сборка страниц тура «Исландия лето 2027» (index.html) и «Исландия сентябрь 2027» (sep/index.html).
 Запуск: python3 src/build.py [--public]
 Без --public страница помечена для поисковиков «не индексировать» (пилот)."""
 import json, sys, pathlib, html
@@ -23,8 +23,9 @@ def reviews():
     return ''.join(out)
 
 
-def program():
-    days = json.loads((SRC / 'program.json').read_text(encoding='utf-8'))
+def program(days=None):
+    if days is None:
+        days = json.loads((SRC / 'program.json').read_text(encoding='utf-8'))
     return ''.join(f'<div class="day"><b>День {i}:</b>{t}</div>' for i, t in enumerate(days, 1))
 
 
@@ -46,6 +47,7 @@ def main():
         t = t.replace(k, v)
     assert '{{' not in t, 'остались незаполненные места'
     (ROOT / 'index.html').write_text(t, encoding='utf-8')
+    build_sep(rep)
     (ROOT / 'CNAME').write_text('iceland2027.klotstravel.com', encoding='utf-8')
     (ROOT / '.nojekyll').write_text('', encoding='utf-8')
     if not public:
@@ -53,6 +55,32 @@ def main():
     elif (ROOT / 'robots.txt').exists():
         (ROOT / 'robots.txt').unlink()
     print('ok', 'public' if public else 'pilot (noindex)', round(len(t.encode()) / 1024), 'KB')
+
+
+def build_sep(rep):
+    """Страница «Исландия сентябрь 2027» по адресу /sep/ — тот же шаблон,
+    свои тексты и программа (src/sep.json) и свои фото (img/sep/)."""
+    cfg = json.loads((SRC / 'sep.json').read_text(encoding='utf-8'))
+    t = (SRC / 'template.html').read_text(encoding='utf-8')
+    for old, new in cfg['replace']:
+        assert t.count(old) == 1, 'sep: не найден текст: ' + old[:60]
+        t = t.replace(old, new)
+    rep = dict(rep)
+    rep['{{PROGRAM}}'] = program(cfg['program'])
+    rep['{{BASE}}'] = BASE + 'sep/'
+    for k, v in rep.items():
+        t = t.replace(k, v)
+    t = t.replace('content="' + BASE + 'sep/img/og.jpg"', 'content="' + BASE + 'img/og.jpg"')
+    assert '{{' not in t
+    for f in sorted((ROOT / 'img' / 'sep').glob('*.jpg')):
+        t = t.replace('img/' + f.name, 'img/sep/' + f.name)
+    for a, b in [('src="img/', 'src="../img/'), ('href="img/', 'href="../img/'), ('url(img/', 'url(../img/'),
+                 ('url(fonts/', 'url(../fonts/'), ('href="fonts/', 'href="../fonts/'),
+                 ('href="gear/"', 'href="../gear/"'), ('href="faq/"', 'href="../faq/"')]:
+        t = t.replace(a, b)
+    (ROOT / 'sep').mkdir(exist_ok=True)
+    (ROOT / 'sep' / 'index.html').write_text(t, encoding='utf-8')
+    print('ok sep', round(len(t.encode()) / 1024), 'KB')
 
 
 if __name__ == '__main__':
