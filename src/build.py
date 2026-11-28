@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Сборка страниц тура «Исландия лето 2027» (index.html) и «Исландия сентябрь 2027» (sep/index.html).
+"""Сборка сайта iceland2027: главная с выбором поездки (index.html, из src/home.html),
+«Исландия лето 2027» (summer/index.html) и «Исландия сентябрь 2027» (sep/index.html, отличия — src/sep.json).
 Запуск: python3 src/build.py [--public]
 Без --public страница помечена для поисковиков «не индексировать» (пилот)."""
 import json, sys, pathlib, html
@@ -46,8 +47,10 @@ def main():
     for k, v in rep.items():
         t = t.replace(k, v)
     assert '{{' not in t, 'остались незаполненные места'
-    (ROOT / 'index.html').write_text(t, encoding='utf-8')
-    build_sep(rep)
+    build_variant('summer', rep, {})
+    build_variant('sep', rep, json.loads((SRC / 'sep.json').read_text(encoding='utf-8')))
+    home = (SRC / 'home.html').read_text(encoding='utf-8').replace('{{ROBOTS}}', rep['{{ROBOTS}}']).replace('{{BASE}}', BASE)
+    (ROOT / 'index.html').write_text(home, encoding='utf-8')
     (ROOT / 'CNAME').write_text('iceland2027.klotstravel.com', encoding='utf-8')
     (ROOT / '.nojekyll').write_text('', encoding='utf-8')
     if not public:
@@ -57,30 +60,32 @@ def main():
     print('ok', 'public' if public else 'pilot (noindex)', round(len(t.encode()) / 1024), 'KB')
 
 
-def build_sep(rep):
-    """Страница «Исландия сентябрь 2027» по адресу /sep/ — тот же шаблон,
-    свои тексты и программа (src/sep.json) и свои фото (img/sep/)."""
-    cfg = json.loads((SRC / 'sep.json').read_text(encoding='utf-8'))
+def build_variant(name, rep, cfg):
+    """Страница тура в папке /<name>/ из общего шаблона.
+    cfg: replace — пары «летний текст → свой»; program — свои дни (или None = как летом).
+    Свои фото — img/<name>/ (подменяют одноимённые из img/)."""
     t = (SRC / 'template.html').read_text(encoding='utf-8')
-    for old, new in cfg['replace']:
-        assert t.count(old) == 1, 'sep: не найден текст: ' + old[:60]
+    for old, new in cfg.get('replace', []):
+        assert t.count(old) == 1, name + ': не найден текст: ' + old[:60]
         t = t.replace(old, new)
     rep = dict(rep)
-    rep['{{PROGRAM}}'] = program(cfg['program'])
-    rep['{{BASE}}'] = BASE + 'sep/'
+    rep['{{PROGRAM}}'] = program(cfg.get('program'))
+    rep['{{BASE}}'] = BASE + name + '/'
     for k, v in rep.items():
         t = t.replace(k, v)
-    t = t.replace('content="' + BASE + 'sep/img/og.jpg"', 'content="' + BASE + 'img/og.jpg"')
+    t = t.replace('content="' + BASE + name + '/img/og.jpg"', 'content="' + BASE + 'img/og.jpg"')
     assert '{{' not in t
-    for f in sorted((ROOT / 'img' / 'sep').glob('*.jpg')):
-        t = t.replace('img/' + f.name, 'img/sep/' + f.name)
+    own = ROOT / 'img' / name
+    if own.is_dir():
+        for f in sorted(own.glob('*.jpg')):
+            t = t.replace('img/' + f.name, 'img/' + name + '/' + f.name)
     for a, b in [('src="img/', 'src="../img/'), ('href="img/', 'href="../img/'), ('url(img/', 'url(../img/'),
                  ('url(fonts/', 'url(../fonts/'), ('href="fonts/', 'href="../fonts/'),
                  ('href="gear/"', 'href="../gear/"'), ('href="faq/"', 'href="../faq/"')]:
         t = t.replace(a, b)
-    (ROOT / 'sep').mkdir(exist_ok=True)
-    (ROOT / 'sep' / 'index.html').write_text(t, encoding='utf-8')
-    print('ok sep', round(len(t.encode()) / 1024), 'KB')
+    (ROOT / name).mkdir(exist_ok=True)
+    (ROOT / name / 'index.html').write_text(t, encoding='utf-8')
+    print('ok', name, round(len(t.encode()) / 1024), 'KB')
 
 
 if __name__ == '__main__':
