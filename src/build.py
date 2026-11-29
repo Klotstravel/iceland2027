@@ -49,6 +49,7 @@ def main():
     assert '{{' not in t, 'остались незаполненные места'
     build_variant('summer', rep, {})
     build_variant('sep', rep, json.loads((SRC / 'sep.json').read_text(encoding='utf-8')))
+    build_variant('main', rep, {'page': 'main'})
     home = (SRC / 'home.html').read_text(encoding='utf-8').replace('{{ROBOTS}}', rep['{{ROBOTS}}']).replace('{{BASE}}', BASE)
     (ROOT / 'index.html').write_text(home, encoding='utf-8')
     (ROOT / 'CNAME').write_text('iceland2027.klotstravel.com', encoding='utf-8')
@@ -73,6 +74,10 @@ def build_variant(name, rep, cfg):
     rep['{{BASE}}'] = BASE + name + '/'
     for k, v in rep.items():
         t = t.replace(k, v)
+    if cfg.get('page') == 'main':
+        import main_page
+        t = main_page.make(t)
+        t = t.replace('content="' + BASE + name + '/img/og.jpg"', 'content="' + BASE + 'img/main/cover.jpg"')
     t = t.replace('content="' + BASE + name + '/img/og.jpg"', 'content="' + BASE + 'img/og.jpg"')
     assert '{{' not in t
     own = ROOT / 'img' / name
