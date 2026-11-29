@@ -205,12 +205,14 @@ footer a{color:var(--muted)}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}}
 
-.cover.main{background-position:center 45%}
-.cover.main h1{font-size:72px;margin:0 0 14px}
-.cover .lead{font-size:24px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;line-height:1.4;margin:0 0 36px}
-.cover .btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
-.cover .btn.ghost{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.cover .btn.ghost:hover{background:#fff;color:var(--ink)}
+/* обложка — расстановка как на Тильде (замерено 29.11.2026) */
+.cover.main{display:block;padding:0;background-position:0% 50%}
+.cover.main>.cv{position:absolute;top:50%;left:min(calc(50% + 295px), calc(100% - 450px));width:860px;transform:translate(-50%,-141px);text-align:center}
+.cover.main h1{font-size:90px;line-height:104px;margin:0}
+.cover.main .lead{font-size:36px;font-weight:700;letter-spacing:2.5px;line-height:56px;text-transform:uppercase;max-width:760px;margin:5px auto 65px}
+.cover.main .btn{display:inline-flex;align-items:center;justify-content:center;width:175px;height:50px;padding:0;border-radius:25px;font-size:15px;margin:0 30px}
+.cover.main .b-trips{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.cover.main .b-trips:hover{background:#fff;color:var(--ink)}
 .hello{display:grid;grid-template-columns:1fr 1.15fr;gap:48px;align-items:center;max-width:1080px;margin:0 auto}
 .hello img{width:100%;border-radius:18px;display:block}
 .hello h2{text-align:left;margin:0 0 4px}
@@ -227,9 +229,13 @@ footer a{color:var(--muted)}
 .tour .go{align-self:flex-start;margin-top:auto;background:var(--red);color:#fff;font-weight:700;font-size:16px;padding:13px 40px;border-radius:12px;transition:background .2s}
 .tour:hover .go{background:#9a1414}
 @media (max-width:760px){
-  .cover.main{background-position:12% 50%}
-  .cover.main h1{font-size:44px}
-  .cover .lead{font-size:16px;margin-bottom:28px}
+  .cover.main>.cv{left:0;right:0;top:0;bottom:0;width:auto;transform:none}
+  .cover.main>.cv>*{position:absolute;left:50%;transform:translateX(-50%);margin:0}
+  .cover.main .lead{top:calc(50% - 239px);width:300px;font-size:18px;line-height:28px}
+  .cover.main h1{top:calc(50% - 105px);width:340px;font-size:34px;line-height:40px}
+  .cover.main .btn{margin:0}
+  .cover.main .b-trips{top:calc(50% + 83px)}
+  .cover.main .b-about{top:calc(50% + 178px)}
   .hello{grid-template-columns:1fr;gap:26px}
   .tours{grid-template-columns:1fr;gap:44px}
   .tour h3{font-size:24px;margin-top:18px}
@@ -252,13 +258,11 @@ footer a{color:var(--muted)}
 </header>
 
 <section class="cover main" id="top" style="background-image:url(../img/main/cover.jpg)">
-  <div>
+  <div class="cv">
     <h1>Peter Klots Travel</h1>
     <p class="lead">Путешествия в самые красивые места на планете</p>
-    <div class="btns">
-      <a class="btn" href="#about">Обо мне</a>
-      <a class="btn ghost" href="#trips">Поездки</a>
-    </div>
+    <a class="btn b-about" href="#about">Обо мне</a>
+    <a class="btn b-trips" href="#trips">Поездки</a>
   </div>
   <a class="scroll" href="#about" aria-label="Листать вниз"></a>
 </section>
@@ -270,7 +274,7 @@ footer a{color:var(--muted)}
       <h2>Всем привет!</h2>
       <p class="who">Меня зовут Петр Клоц</p>
       <p>Я путешествую по самым интересным и красивым местам на нашей планете и организовываю туры в мои любимые страны.</p>
-      <p>Посетил 66 стран от Аргентины до Японии и от ЮАР до Норвегии, фотографировал львов в Ботсване, закат над Рио-де-Жанейро, цветение сакуры в Сеуле и рассветы в Доломитах. И за более чем 20 поездок исколесил всю Исландию.</p>
+      <p>Посетил 70 стран от Аргентины до Японии и от ЮАР до Норвегии, фотографировал львов в Ботсване, закат над Рио-де-Жанейро, цветение сакуры в Сеуле и рассветы в Доломитах. И за более чем 20 поездок исколесил всю Исландию.</p>
       <p>С 2018 года я создаю туры, где участники осуществляют свои мечты: увидеть вулканы и водопады, северное сияние и ледники. В отличной компании и с ураганом эмоций.</p>
       <p>По образованию я математик и финансист, в душе перфекционист и, планируя поездку, моя цель составить оптимальный маршрут, забронировать самое удачное жилье и учесть все нюансы.</p>
       <p>Приглашаю вас в следующие поездки, туда, где я уже был сам, а теперь мечтаю показать эти потрясающие места и вам!</p>
